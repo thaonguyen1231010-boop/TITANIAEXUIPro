@@ -18,22 +18,14 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
-
-      - name: Ensure Gradle wrapper exists
-        run: |
-          if [ ! -f ./gradlew ]; then
-            mkdir -p /tmp/gw && cd /tmp/gw
-            gradle wrapper --gradle-version 8.7
-            cp -r /tmp/gw/gradlew /tmp/gw/gradle "$GITHUB_WORKSPACE/"
-            cd "$GITHUB_WORKSPACE"
-          fi
-          chmod +x gradlew
+        with:
+          gradle-version: '8.7'
 
       - name: Build Debug APK
         run: |
           for i in 1 2 3; do
-            ./gradlew assembleDebug --stacktrace && exit 0
-            echo "Retry $i after 429/network..."
+            gradle assembleDebug --stacktrace && exit 0
+            echo "Retry $i after network/429..."
             sleep 15
           done
           exit 1
