@@ -22,12 +22,21 @@ jobs:
       - name: Ensure Gradle wrapper exists
         run: |
           if [ ! -f ./gradlew ]; then
+            mkdir -p /tmp/gw && cd /tmp/gw
             gradle wrapper --gradle-version 8.7
+            cp -r /tmp/gw/gradlew /tmp/gw/gradle "$GITHUB_WORKSPACE/"
+            cd "$GITHUB_WORKSPACE"
           fi
           chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --stacktrace && exit 0
+            echo "Retry $i after 429/network..."
+            sleep 15
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
