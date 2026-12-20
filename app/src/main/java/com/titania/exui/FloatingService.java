@@ -94,19 +94,29 @@ public class FloatingService extends Service {
         buildOverlay();
     }
 
-    private void startForegroundNotif() {
+        private void startForegroundNotif() {
+        String channelId = "exui";
+        Notification.Builder builder;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = getSystemService(NotificationManager.class);
-            nm.createNotificationChannel(new NotificationChannel(
-                "exui", "Titania EXUI", NotificationManager.IMPORTANCE_LOW));
+            if (nm != null) {
+                NotificationChannel channel = new NotificationChannel(
+                        channelId, "Titania EXUI", NotificationManager.IMPORTANCE_LOW);
+                nm.createNotificationChannel(channel);
+            }
+            builder = new Notification.Builder(this, channelId);
+        } else {
+            builder = new Notification.Builder(this);
         }
-        Notification n = new Notification.Builder(this)
-            .setContentTitle("Titania EXUI")
-            .setContentText("Overlay đang chạy")
-            .setSmallIcon(android.R.drawable.ic_menu_view)
-            .build();
+
+        Notification n = builder
+                .setContentTitle("Titania EXUI")
+                .setContentText("Overlay dang chay")
+                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .build();
         startForeground(1, n);
     }
+
 
     private void buildOverlay() {
         int type = Build.VERSION.SDK_INT >= 26
