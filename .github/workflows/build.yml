@@ -20,15 +20,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
+          cache-read-only: false
 
       - name: Build Debug APK
-        run: |
-          for i in 1 2 3; do
-            gradle assembleDebug --stacktrace && exit 0
-            echo "Retry $i after network/429..."
-            sleep 15
-          done
-          exit 1
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
